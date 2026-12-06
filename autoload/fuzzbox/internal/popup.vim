@@ -23,6 +23,8 @@ var hlcursor: dict<any>
 var paste: bool
 export var active = false
 
+var iswin = utils.IsWin()
+
 var keymaps: dict<any> = {
     'menu_up': ["\<C-p>", "\<Up>"],
     'menu_down': ["\<C-n>", "\<Down>"],
@@ -230,6 +232,24 @@ def DisableMenuItems(path: string = '')
     endfor
 enddef
 
+# Before patch 9.2.1421, job_start() and system() with a List on MS-Windows
+# could run a program from Vim's current directory, e.g. an untrusted repo,
+# as Vim only set $NoDefaultCurrentDirectoryInExePath for shell commands,
+# see https://github.com/vim/vim/security/advisories/GHSA-6mf5-6cf6-hf9c
+var cwd_exe_search: any
+def DisableCwdExeSearch()
+    if iswin && !has('patch-9.2.1421')
+        cwd_exe_search = getenv('NoDefaultCurrentDirectoryInExePath')
+        setenv('NoDefaultCurrentDirectoryInExePath', '1')
+    endif
+enddef
+
+def RestoreCwdExeSearch()
+    if iswin && !has('patch-9.2.1421')
+        setenv('NoDefaultCurrentDirectoryInExePath', cwd_exe_search)
+    endif
+enddef
+
 def InvokeAction(Action: func, wid: number, result: any = GetResult())
     if Action == null # allow for null_function
         return
@@ -300,6 +320,8 @@ def MenuCallback(wid: number, result: any)
     # restore things to normal
     ShowCursor()
     RestoreMenus()
+    RestoreCwdExeSearch()
+
     active = false
     options = {}
     wins = { menu: -1, prompt: -1, preview: -1 }
@@ -1296,6 +1318,7 @@ export def Start(opts: dict<any>): dict<any>
 
     HideCursor()
     DisableMenus()
+    DisableCwdExeSearch()
 
     autocmd_add([{
         group: 'FuzzboxResize',
