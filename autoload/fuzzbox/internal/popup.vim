@@ -541,11 +541,6 @@ def PromptFilter(wid: number, key: string): number
 
     if bufline != line
         popup_settext(wid, line .. " ")
-        if options.dropdown
-            win_execute(wins.menu, "silent! cursor(1, 1)")
-        else
-            win_execute(wins.menu, "silent! cursor('$', 1)")
-        endif
         if has_key(options, 'input_cb')
                 && type(options.input_cb) == v:t_func
             # debounce input_cb to avoid triggering fuzzy matching on every
@@ -553,6 +548,14 @@ def PromptFilter(wid: number, key: string): number
             timer_stop(input_tid)
             input_tid = timer_start(input_debounce, (_) => {
                 if active # allow for popups to have closed when lambda is invoked
+                    # reset the cursor immediately before updating the menu,
+                    # if reset when the key is typed, a redraw in Vim before
+                    # the timer fires can place the cursor on the wrong line
+                    if options.dropdown
+                        win_execute(wins.menu, "silent! cursor(1, 1)")
+                    else
+                        win_execute(wins.menu, "silent! cursor('$', 1)")
+                    endif
                     InvokeAction(options.input_cb, wins.prompt, line)
                 endif
             }, { repeat: 0 })
