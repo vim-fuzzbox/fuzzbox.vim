@@ -73,8 +73,8 @@ export def OpenFile(wid: number, result: string, opts: dict<any> = {})
     popup_close(wid)
     var cwd = len(get(opts, 'cwd', '')) > 0 ? opts.cwd : getcwd()
     var [file, line, col, _] = ParseResult(result)
-    var bufnr = BufNrExact(file)
     var path = cwd ==# getcwd() ? file : cwd .. '/' .. file
+    var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
     utils.MoveToUsableWindow()
     if bufnr != -1
@@ -99,8 +99,8 @@ export def OpenFileTab(wid: number, result: string, opts: dict<any> = {})
     popup_close(wid)
     var cwd = len(get(opts, 'cwd', '')) > 0 ? opts.cwd : getcwd()
     var [file, line, col, _] = ParseResult(result)
-    var bufnr = BufNrExact(file)
     var path = cwd ==# getcwd() ? file : cwd .. '/' .. file
+    var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
     execute 'tabnew'
     if bufnr != -1
@@ -125,8 +125,8 @@ export def OpenFileVSplit(wid: number, result: string, opts: dict<any> = {})
     popup_close(wid)
     var cwd = len(get(opts, 'cwd', '')) > 0 ? opts.cwd : getcwd()
     var [file, line, col, _] = ParseResult(result)
-    var bufnr = BufNrExact(file)
     var path = cwd ==# getcwd() ? file : cwd .. '/' .. file
+    var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
     execute 'vsplit'
     if bufnr != -1
@@ -151,8 +151,8 @@ export def OpenFileSplit(wid: number, result: string, opts: dict<any> = {})
     popup_close(wid)
     var cwd = len(get(opts, 'cwd', '')) > 0 ? opts.cwd : getcwd()
     var [file, line, col, _] = ParseResult(result)
-    var bufnr = BufNrExact(file)
     var path = cwd ==# getcwd() ? file : cwd .. '/' .. file
+    var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
     execute 'split'
     if bufnr != -1

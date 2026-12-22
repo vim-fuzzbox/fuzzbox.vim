@@ -50,6 +50,23 @@ def Test_FuzzyFiles_OpenTab()
     tabclose
 enddef
 
+# A buffer for a file with the same relative path in the current directory must
+# not be opened instead of the selected file when using the cwd option
+def Test_FuzzyFiles_Open_Cwd()
+    var expected = fnamemodify($'files{fs}foo.txt', ':p')
+    for key in ["\<CR>", "\<C-S>", "\<C-V>", "\<C-T>"]
+        edit foo.txt
+        fuzzbox#Launch('files', { cwd: getcwd() .. '/files' })
+        h.Wait()
+        h.Type('foo')
+        h.Type(key)
+        assert_equal(expected, expand('%:p'), 'key: ' .. strtrans(key))
+        if key != "\<CR>"
+            close
+        endif
+    endfor
+enddef
+
 def Test_FuzzyFiles_SendToQuickfix()
     h.Execute('FuzzyFiles')
     h.Type('filesfoo')
