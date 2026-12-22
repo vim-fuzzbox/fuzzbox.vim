@@ -106,7 +106,8 @@ def Input(wid: number, pattern: string)
     UpdateResults(str_list, hl_list, match_count, len_list)
 enddef
 
-# Currently only used by FuzzyBuffers, to refresh after deleting a buffer
+# Used by FuzzyBuffers, to refresh after deleting a buffer, and by FuzzyMru, to
+# refresh after toggling scope
 export def UpdateList(li: list<string>)
     raw_list = li
     len_list = len(li)

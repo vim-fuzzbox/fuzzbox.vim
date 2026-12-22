@@ -24,8 +24,10 @@ var cwd_only = exists('g:fuzzbox_mru_cwd_only') && g:fuzzbox_mru_cwd_only
 # For CTRL-K backwards compatibility only
 var emacs_keys = exists('g:fuzzbox_emacs_keys') && g:fuzzbox_emacs_keys
 
-def ToggleScope()
+def ToggleScope(wid: number, result: string, opts: dict<any>)
     cwd_filter = cwd_filter ? false : true
+    # paths are relative to cwd when filtered, otherwise to current directory
+    opts.cwd = cwd_filter ? cwd : getcwd()
     var mru_list: list<string> = copy(mru_origin_list)
     if cwd_filter
         mru_list = filter(mru_list, (_, val) => {
@@ -42,6 +44,7 @@ def ToggleScope()
         }, [])
     endif
     var len_list = len(mru_list)
+    selector.UpdateList(mru_list)
     selector.UpdateResults(mru_list, [], len_list, len_list)
 enddef
 
@@ -98,9 +101,9 @@ export def Start(opts: dict<any> = {})
 
     var _actions = { "\<c-y>": function('ToggleScope') }
     if !emacs_keys
-        _actions["\<c-k>"] = () => {
+        _actions["\<c-k>"] = (wid: number, result: string, o: dict<any>) => {
             utils.Warn('Fuzzbox: CTRL-K mapping deprecated, use CTRL-Y')
-            function('ToggleScope')()
+            ToggleScope(wid, result, o)
         }
     endif
 

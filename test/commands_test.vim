@@ -254,6 +254,31 @@ def Test_FuzzyMru_SendToQuickfix()
     cclose
 enddef
 
+# Toggling scope changes what paths are relative to, so the cwd used to resolve
+# them must change too, both when showing all files and when toggled back to cwd
+def Test_FuzzyMru_ToggleScope_Cwd()
+    var expected = fnamemodify($'files{fs}foo.txt', ':p')
+    for [toggle, input] in [["\<C-Y>", 'filesfoo'], ["\<C-Y>\<C-Y>", 'foo']]
+        for key in ["\<CR>", "\<C-Q>"]
+            edit files/foo.txt
+            edit files/spam.txt
+            fuzzbox#Launch('mru', { cwd: getcwd() .. fs .. 'files' })
+            h.Wait()
+            h.Type(toggle)
+            # options are rebuilt on resize, must not lose the change to cwd
+            doautocmd VimResized
+            h.Type(input)
+            h.Type(key)
+            if key == "\<C-Q>"
+                assert_equal(1, len(getqflist()))
+                cfirst
+                cclose
+            endif
+            assert_equal(expected, expand('%:p'), strtrans(toggle .. ' ' .. key))
+        endfor
+    endfor
+enddef
+
 def Test_FuzzyQuickfix()
     execute $'vimgrep /foo\|spam/j files{fs}*.txt'
     cclose

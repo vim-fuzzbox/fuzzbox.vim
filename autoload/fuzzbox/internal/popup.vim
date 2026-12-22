@@ -1214,7 +1214,8 @@ def HandleResize()
         return
     endif
 
-    options = extendnew(raw_opts, GetOptions(raw_opts))
+    # extend current options, actions may have changed them, e.g. cwd
+    options = extendnew(options, GetOptions(raw_opts))
     var layout = GetLayout()
 
     MovePopup(wins.menu, layout.menu)
