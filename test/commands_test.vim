@@ -111,6 +111,22 @@ def Test_FuzzyGreps_SendToQuickfix()
     cclose
 enddef
 
+# Paths must be resolved using the cwd option, see issue #158. This applies to
+# any selector using the default send to quickfix action with a cwd option, e.g.
+# files and mru, FuzzyGrep is just used as an example
+def Test_FuzzyGrep_SendToQuickfix_Cwd()
+    fuzzbox#Launch('grep', { cwd: getcwd() .. '/files' })
+    h.Wait()
+    h.Type('spam')
+    h.Type('ham')
+    h.Type('eggs')
+    h.Type("\<C-Q>")
+    assert_equal(1, len(getqflist()))
+    cfirst
+    assert_equal(fnamemodify($'files{fs}spam.txt', ':p'), expand('%:p'))
+    cclose
+enddef
+
 def Test_FuzzyGrep_LineSplitAcrossOutput()
     if has('win64')
         return

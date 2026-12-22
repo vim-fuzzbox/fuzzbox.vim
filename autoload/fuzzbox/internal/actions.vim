@@ -191,6 +191,7 @@ enddef
 
 export def SendToQuickfix(wid: number, result: string, opts: dict<any>)
     var has_devicons = has_key(opts, 'devicons') && opts.devicons && devicons.Enabled()
+    var cwd = len(get(opts, 'cwd', '')) > 0 ? opts.cwd : getcwd()
     var bufnr = winbufnr(wid)
     var lines: list<any>
     lines = reverse(getbufline(bufnr, 1, "$"))
@@ -206,8 +207,9 @@ export def SendToQuickfix(wid: number, result: string, opts: dict<any>)
             endif
             file = devicons.RemoveDevicon(file)
         endif
+        var path = cwd ==# getcwd() ? file : cwd .. '/' .. file
         var dict = {
-            filename: file,
+            filename: path,
             lnum: line,
             col: col,
             text: text }
