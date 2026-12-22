@@ -11,7 +11,7 @@ def GetScriptFunc(script: string, name: string): func
     return function($'<SNR>{sid}_{name}')
 enddef
 
-def Test_ParseResult()
+def Test_Actions_ParseResult()
     var ParseResult = GetScriptFunc('fuzzbox/internal/actions.vim', 'ParseResult')
     # [result, [file, line, col, text]]
     var cases = [
@@ -56,3 +56,5 @@ def Test_ParseResult()
         assert_equal(expected, ParseResult(result), $'ParseResult("{result}")')
     endfor
 enddef
+
+tt.Run('Actions*')
