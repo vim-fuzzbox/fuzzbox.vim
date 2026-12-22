@@ -279,6 +279,33 @@ def Test_FuzzyMru_ToggleScope_Cwd()
     endfor
 enddef
 
+# Only files inside cwd should be listed, not files in a directory with a name
+# starting with the same characters, or with the cwd path nested inside it
+def Test_FuzzyMru_CwdFilter()
+    if has('win64')
+        return
+    endif
+    var tmpdir = resolve(tempname())
+    var cwd = tmpdir .. '/foo'
+    var nested = tmpdir .. '/backup' .. cwd
+    for dir in [cwd, tmpdir .. '/foobar', nested]
+        mkdir(dir, 'p')
+        writefile(['test'], dir .. '/test.txt')
+        execute 'edit ' .. dir .. '/test.txt'
+    endfor
+    # filtered on start, and when toggled back to cwd
+    for toggle in ['', "\<C-Y>\<C-Y>"]
+        fuzzbox#Launch('mru', { cwd: cwd })
+        h.Wait()
+        h.Type(toggle)
+        h.Type("\<C-Q>")
+        var files = getqflist()->map((_, val) => fnamemodify(bufname(val.bufnr), ':p'))
+        assert_equal([cwd .. '/test.txt'], files, 'toggle: ' .. strtrans(toggle))
+        cclose
+    endfor
+    delete(tmpdir, 'rf')
+enddef
+
 def Test_FuzzyQuickfix()
     execute $'vimgrep /foo\|spam/j files{fs}*.txt'
     cclose

@@ -31,7 +31,7 @@ def ToggleScope(wid: number, result: string, opts: dict<any>)
     var mru_list: list<string> = copy(mru_origin_list)
     if cwd_filter
         mru_list = filter(mru_list, (_, val) => {
-            return stridx(fnamemodify(val, ':p'), cwd) >= 0
+            return stridx(fnamemodify(val, ':p'), cwd .. fs) == 0
         })
         mru_list = reduce(mru_list, (acc, val) => {
             acc->add(strpart(fnamemodify(val, ':p'), len(cwd) + 1))
@@ -86,7 +86,7 @@ export def Start(opts: dict<any> = {})
     var mru_list: list<string> = copy(mru_origin_list)
     if cwd_filter
         mru_list = filter(mru_list, (_, val) => {
-            return stridx(fnamemodify(val, ':p'), cwd .. fs) >= 0
+            return stridx(fnamemodify(val, ':p'), cwd .. fs) == 0
         })
         mru_list = reduce(mru_list, (acc, val) => {
             acc->add(strpart(fnamemodify(val, ':p'), cwdlen + 1))
