@@ -15,20 +15,6 @@ import './helper.vim' as h
 tt.Setup = h.Setup
 tt.Teardown = h.Teardown
 
-# Wait for text to be shown in any popup, for up to 10 seconds. Programs can be
-# slow to start on Windows, so waiting for a fixed time is not reliable
-def WaitForText(text: string)
-    for _ in range(100)
-        for wid in popup_list()
-            if stridx(getbufline(winbufnr(wid), 1, '$')->join("\n"), text) != -1
-                return
-            endif
-        endfor
-        sleep 100m
-    endfor
-    assert_report($'Timed out waiting for "{text}"')
-enddef
-
 # Requires ripgrep. rg keeps the line endings of each file in the output, so it
 # contains a mix of CRLF and LF, see issue #157
 def Test_MSWin_FuzzyGrep_MixedLineEndings()
@@ -44,7 +30,6 @@ def Test_MSWin_FuzzyGrep_MixedLineEndings()
     fuzzbox#Launch('grep', { cwd: dir, command: 'rg --vimgrep --sort path $* .' })
     h.Wait()
     h.Type('needle')
-    WaitForText('lf2.md:1:')
     h.Type("\<C-Q>")
     var results = getqflist()->map((_, val) => {
         return [fnamemodify(bufname(val.bufnr), ':t'), val.lnum, val.col, val.text]
@@ -71,7 +56,6 @@ def Test_MSWin_FuzzyGrep_MixedLineEndings_Findstr()
     fuzzbox#Launch('grep', { cwd: dir, command: 'findstr /S /N /O /P /L /I $* *' })
     h.Wait()
     h.Type('needle')
-    WaitForText('lf2.md:1:')
     h.Type("\<C-Q>")
     var results = getqflist()->map((_, val) => {
         return [fnamemodify(bufname(val.bufnr), ':t'), val.lnum, val.col, val.text]
