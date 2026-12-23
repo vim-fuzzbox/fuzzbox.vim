@@ -1,7 +1,7 @@
 vim9script
 
-# gVim is very slow on my Windows AWS Workspace
-var delay = has('win32') ? 2000 : 50
+# Maximum time to wait for Fuzzbox to be idle, in seconds
+var max_wait = 5
 var fs = has('win32') ? '\' : '/'
 
 var bufnr: number
@@ -43,8 +43,30 @@ export def Teardown()
     g:fuzzbox_devicons = devicons
 enddef
 
+def IsIdle(): bool
+    if !empty(timer_info())
+        return false
+    endif
+    for job in job_info()
+        # the channel can still have output to read after the job has ended
+        if job_status(job) == 'run' || index(['open', 'buffered'], ch_status(job)) != -1
+            return false
+        endif
+    endfor
+    return true
+enddef
+
+# Wait until all timers and jobs have finished, a fixed time is either too short
+# on slow machines, or makes the tests slow to run
 export def Wait()
-    execute ':sleep ' .. delay .. 'm'
+    var start = reltime()
+    while !IsIdle()
+        if reltimefloat(reltime(start)) > max_wait
+            assert_report($'Timed out waiting, timers: {timer_info()}, jobs: {job_info()}')
+            return
+        endif
+        sleep 5m
+    endwhile
 enddef
 
 export def Type(str: string)
