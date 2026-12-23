@@ -115,7 +115,7 @@ def Test_FuzzyGrep_OpenSplit()
     close
 enddef
 
-def Test_FuzzyGreps_SendToQuickfix()
+def Test_FuzzyGrep_SendToQuickfix()
     h.Execute('FuzzyGrep')
     h.Type('spam')
     h.Type('ham')
