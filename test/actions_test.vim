@@ -4,10 +4,12 @@ import 'libtinytest.vim' as tt
 
 # ParseResult() is not exported, so call it using its script-local <SNR> name
 def GetScriptFunc(script: string, name: string): func
-    if empty(getscriptinfo({name: script .. '$'}))
+    # path separators in script names can be backslashes on Windows
+    var pattern = substitute(script, '/', '[\\\\/]', 'g') .. '$'
+    if empty(getscriptinfo({name: pattern}))
         execute 'runtime autoload/' .. script
     endif
-    var sid = getscriptinfo({name: script .. '$'})[0].sid
+    var sid = getscriptinfo({name: pattern})[0].sid
     return function($'<SNR>{sid}_{name}')
 enddef
 

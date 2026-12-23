@@ -1,0 +1,2 @@
+# Batch files can misbehave with LF line endings
+*.bat text eol=crlf
