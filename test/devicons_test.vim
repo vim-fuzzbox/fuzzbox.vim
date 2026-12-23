@@ -3,7 +3,7 @@ vim9script
 import 'libtinytest.vim' as tt
 import './helper.vim' as h
 
-var fs = has('win64') ? '\' : '/'
+var fs = has('win32') ? '\' : '/'
 
 tt.Setup = h.Setup
 tt.Teardown = h.Teardown

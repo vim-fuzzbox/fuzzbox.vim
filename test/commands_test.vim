@@ -2,7 +2,7 @@ vim9script
 
 import 'libtinytest.vim' as tt
 import './helper.vim' as h
-var fs = has('win64') ? '\' : '/'
+var fs = has('win32') ? '\' : '/'
 
 tt.Setup = h.Setup
 tt.Teardown = h.Teardown
@@ -78,7 +78,7 @@ def Test_FuzzyFiles_SendToQuickfix()
 enddef
 
 def Test_FuzzyFiles_LineSplitAcrossOutput()
-    if has('win64')
+    if has('win32')
         return
     endif
     # command to mimic a line split over two messages from the channel
@@ -145,7 +145,7 @@ def Test_FuzzyGrep_SendToQuickfix_Cwd()
 enddef
 
 def Test_FuzzyGrep_LineSplitAcrossOutput()
-    if has('win64')
+    if has('win32')
         return
     endif
     # command to mimic a line split over two messages from the channel
@@ -282,7 +282,7 @@ enddef
 # Only files inside cwd should be listed, not files in a directory with a name
 # starting with the same characters, or with the cwd path nested inside it
 def Test_FuzzyMru_CwdFilter()
-    if has('win64')
+    if has('win32')
         return
     endif
     var tmpdir = resolve(tempname())

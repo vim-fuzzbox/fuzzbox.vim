@@ -1,8 +1,8 @@
 vim9script
 
 # gVim is very slow on my Windows AWS Workspace
-var delay = has('win64') ? 2000 : 50
-var fs = has('win64') ? '\' : '/'
+var delay = has('win32') ? 2000 : 50
+var fs = has('win32') ? '\' : '/'
 
 var bufnr: number
 var winnr: number
