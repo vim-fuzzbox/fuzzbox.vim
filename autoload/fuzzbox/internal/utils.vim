@@ -39,12 +39,8 @@ export def Debug(msg: string)
 enddef
 
 export def Split(str: string): list<string>
-    var sep: string
-    if iswin && stridx(str, "\r\n") >= 0
-        sep = '\r\n'
-    else
-        sep = '\n'
-    endif
+    # On Windows output can contain a mix of CRLF and LF line endings
+    var sep = iswin ? '\r\?\n' : '\n'
     return split(str, sep)
 enddef
 
