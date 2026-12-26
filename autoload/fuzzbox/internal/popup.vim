@@ -282,6 +282,16 @@ def InvokeAction(Action: func, wid: number, result: any = GetResult())
     call(Action, args)
 enddef
 
+def DoAutocmd(name: string)
+    if exists('#User#' .. name)
+        try
+            execute 'doautocmd <nomodeline> User ' .. name
+        catch
+            utils.Error(v:exception .. ' ' .. v:throwpoint)
+        endtry
+    endif
+enddef
+
 # Called when the menu window is closed, e.g. Esc key handled by MenuFilter
 # Closes all Fuzzbox windows, triggers user autocmds, and resets everything
 def MenuCallback(wid: number, result: any)
@@ -289,15 +299,16 @@ def MenuCallback(wid: number, result: any)
         return
     endif
 
-    if exists('#User#FuzzboxClosing')
-        doautocmd <nomodeline> User FuzzboxClosing
-    endif
+    DoAutocmd('FuzzboxClosing')
 
     launcher.Save(wins)
 
-    if has_key(options, 'close_cb')
-            && type(options.close_cb) == v:t_func
-        InvokeAction(options.close_cb, wins.menu)
+    if has_key(options, 'close_cb') && type(options.close_cb) == v:t_func
+        try
+            InvokeAction(options.close_cb, wins.menu)
+        catch
+            utils.Error(v:exception .. ' ' .. v:throwpoint)
+        endtry
     endif
 
     # we need to redraw if the windows overlap the statusline and cmdline
@@ -331,9 +342,7 @@ def MenuCallback(wid: number, result: any)
         redraw
     endif
 
-    if exists('#User#FuzzboxClosed')
-        doautocmd <nomodeline> User FuzzboxClosed
-    endif
+    DoAutocmd('FuzzboxClosed')
 enddef
 
 # update menu window with list of items and positions for matchaddpos()
@@ -1279,11 +1288,8 @@ export def Start(opts: dict<any>): dict<any>
     endif
     paste = false
     cur_menu_item = ''
-    active = true
 
-    if exists('#User#FuzzboxOpening')
-        doautocmd <nomodeline> User FuzzboxOpening
-    endif
+    DoAutocmd('FuzzboxOpening')
 
     raw_opts = opts
 
@@ -1291,35 +1297,43 @@ export def Start(opts: dict<any>): dict<any>
 
     var layout = GetLayout()
 
-    var menu_opts = extendnew(layout.menu, {
-        scrollbar: options.scrollbar,
-        zindex: 1200,
-        title: options.menu_title,
-        wrap: options.menu_wrap
-    })
-    wins.menu = PopupMenu(menu_opts)
-    win_execute(wins.menu, 'set filetype=fuzzbox_menu')
-
-    var prompt_opts = extendnew(layout.prompt, {
-        zindex: 1010,
-        title: options.prompt_title,
-        text: options.prompt_text
-    })
-    wins.prompt = PopupPrompt(prompt_opts)
-    win_execute(wins.prompt, 'set filetype=fuzzbox_prompt')
-
-    if options.preview
-        var preview_opts = extendnew(layout.preview, {
-            zindex: 1100,
-            title: options.preview_title,
-            wrap: options.preview_wrap
+    try
+        var menu_opts = extendnew(layout.menu, {
+            scrollbar: options.scrollbar,
+            zindex: 1200,
+            title: options.menu_title,
+            wrap: options.menu_wrap
         })
-        wins.preview = PopupPreview(preview_opts)
-    endif
+        wins.menu = PopupMenu(menu_opts)
+        win_execute(wins.menu, 'set filetype=fuzzbox_menu')
+
+        var prompt_opts = extendnew(layout.prompt, {
+            zindex: 1010,
+            title: options.prompt_title,
+            text: options.prompt_text
+        })
+        wins.prompt = PopupPrompt(prompt_opts)
+        win_execute(wins.prompt, 'set filetype=fuzzbox_prompt')
+
+        if options.preview
+            var preview_opts = extendnew(layout.preview, {
+                zindex: 1100,
+                title: options.preview_title,
+                wrap: options.preview_wrap
+            })
+            wins.preview = PopupPreview(preview_opts)
+        endif
+    catch
+        utils.Error(v:exception .. ' ' .. v:throwpoint)
+        popup_clear()
+        wins = { menu: -1, prompt: -1, preview: -1 }
+        return wins
+    endtry
 
     HideCursor()
     DisableMenus()
     DisableCwdExeSearch()
+    active = true
 
     autocmd_add([{
         group: 'FuzzboxResize',
@@ -1328,9 +1342,7 @@ export def Start(opts: dict<any>): dict<any>
         pattern: '*'
     }])
 
-    if exists('#User#FuzzboxOpened')
-        doautocmd <nomodeline> User FuzzboxOpened
-    endif
+    DoAutocmd('FuzzboxOpened')
 
     return wins
 enddef
