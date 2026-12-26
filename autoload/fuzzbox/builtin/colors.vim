@@ -19,7 +19,7 @@ def Change(wid: number, result: string)
     endif
     var color = result
     &background = old_bg
-    noa execute 'colorscheme ' .. color
+    noautocmd execute 'colorscheme ' .. color
 enddef
 
 def Select(wid: number, result: string)
@@ -36,7 +36,7 @@ enddef
 
 def Close(wid: number)
     if !changed
-        noa &background = old_bg
+        noautocmd &background = old_bg
         execute 'colorscheme ' .. old_color
     endif
 enddef
@@ -46,7 +46,7 @@ export def Start(opts: dict<any> = {})
     opts.compact = has_key(opts, 'compact') ? opts.compact : true
 
     changed = false
-    old_color = execute('colo')[1 :]
+    old_color = get(g:, 'colors_name', 'default')
     old_bg = &background
     var colors = GetColors()
 
