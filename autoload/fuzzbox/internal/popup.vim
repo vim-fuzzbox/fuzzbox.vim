@@ -328,6 +328,9 @@ def MenuCallback(wid: number, result: any)
         call(options.cleanup, [])
     endif
 
+    # may still be running, e.g. when closed before a search has finished
+    timer_stop(loading_tid)
+
     # restore things to normal
     ShowCursor()
     RestoreMenus()
