@@ -40,6 +40,8 @@ export def Debug(msg: string)
 enddef
 
 export def Error(msg: string)
+    # Redraw first, as any pending redraw would clear the message
+    redraw
     echohl ErrorMsg | echom msg | echohl None
 enddef
 
