@@ -23,7 +23,7 @@ g:loaded_fuzzyy = 1
 
 var warnings = []
 if &encoding != 'utf-8'
-    warnings += ['fuzzbox: Vim encoding is ' .. &encoding .. ', utf-8 is recommended for nice popup borders etc.']
+    warnings += ['Fuzzbox: Vim encoding is ' .. &encoding .. ', utf-8 is recommended for nice popup borders etc.']
 endif
 
 var fuzzyy_options = getcompletion('g:fuzzyy_', 'var')
@@ -31,7 +31,7 @@ if !empty(fuzzyy_options)
     for option in fuzzyy_options
         var fuzzbox_option = option->substitute('g:fuzzyy_', 'g:fuzzbox_', '')
         execute fuzzbox_option .. ' = ' .. option
-        warnings += ['fuzzbox: deprecated option ' .. option .. ' found, and used to set ' .. fuzzbox_option]
+        warnings += ['Fuzzbox: deprecated option ' .. option .. ' found, and used to set ' .. fuzzbox_option]
     endfor
     if empty(getcompletion('fuzzyy.renamed', 'help'))
         try
@@ -40,7 +40,7 @@ if !empty(fuzzyy_options)
         catch
         endtry
     endif
-    warnings += ['fuzzbox: Fuzzyy has been renamed to Fuzzbox, please update your Vim configuration, see :help fuzzyy.renamed']
+    warnings += ['Fuzzbox: Fuzzyy has been renamed to Fuzzbox, please update your Vim configuration, see :help fuzzyy.renamed']
 endif
 
 # Options referenced from multiple selectors or other scripts

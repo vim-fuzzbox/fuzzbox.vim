@@ -40,7 +40,7 @@ enddef
 
 export def Resume()
     if !exists('g:__fuzzbox_launcher_cache') || empty(g:__fuzzbox_launcher_cache)
-        utils.Warn('fuzzbox: no previous search to resume')
+        echo 'No previous search to resume'
         return
     endif
     for e in g:__fuzzbox_launcher_cache
@@ -58,7 +58,7 @@ export def Resume()
     endfor
     # clear cache, no items in cache have saved prompt, so cannot be resumed
     g:__fuzzbox_launcher_cache = []
-    utils.Warn('fuzzbox: no previous search to resume')
+    echo 'No previous search to resume'
 enddef
 
 export def Save(wins: dict<any>)
@@ -74,6 +74,6 @@ export def Save(wins: dict<any>)
             remove(g:__fuzzbox_launcher_cache, 0)
         endif
     catch
-        utils.Warn('fuzzbox: ' .. v:exception .. ' at ' .. v:throwpoint)
+        utils.Error(v:exception .. ' ' .. v:throwpoint)
     endtry
 enddef

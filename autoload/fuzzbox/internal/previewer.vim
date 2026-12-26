@@ -134,9 +134,7 @@ def FTDetectModelines(content: list<string>): string
                 })[-1]->split('=')[-1]
         endif
     catch
-        echohl ErrorMsg
-        echom 'fuzzbox:' v:exception .. ' ' .. v:throwpoint
-        echohl None
+        utils.Error(v:exception .. ' ' .. v:throwpoint)
     endtry
     return ''
 enddef
@@ -297,7 +295,7 @@ def PreviewImage(wid: number, path: string)
     endtry
 
     if v:shell_error != 0
-        echohl ErrorMsg | echom output | echohl None
+        utils.Error(output)
         delete(tmpname)
         return
     endif
@@ -312,9 +310,7 @@ def PreviewImage(wid: number, path: string)
             },
         })
     catch
-        echohl ErrorMsg
-        echom v:exception .. ' ' .. v:throwpoint
-        echohl None
+        utils.Error(v:exception .. ' ' .. v:throwpoint)
     finally
         delete(tmpname)
     endtry
@@ -369,9 +365,7 @@ export def PreviewFile(wid: number, path: string, lnum: number = 0, col: number 
         &regexpengine = 2 # workaround for E363: Pattern uses more memory than 'maxmempattern'
         win_execute(wid, 'setlocal syntax=' .. getwinvar(wid, '&filetype'))
     catch
-        echohl ErrorMsg
-        echom 'fuzzbox:' v:exception .. ' ' .. v:throwpoint
-        echohl None
+        utils.Error(v:exception .. ' ' .. v:throwpoint)
     finally
         &regexpengine = re
     endtry

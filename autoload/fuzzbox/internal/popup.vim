@@ -163,7 +163,7 @@ def ResolveCursor()
         # foreground and/or background not known and used as ctermfg or ctermbg
         hlset([fallback])
     catch
-        utils.Warn('Fuzzbox: failed to resolve cursor highlight: ' .. v:exception)
+        utils.Error(v:exception .. ' ' .. v:throwpoint)
         hlset([fallback])
     endtry
 enddef
@@ -815,9 +815,6 @@ def NewPopup(args: dict<any>): number
 enddef
 
 def MenuSetText(text_list: list<string>)
-    if type(text_list) != v:t_list
-        echoerr 'text must be a list'
-    endif
     if winbufnr(wins.menu) == -1
         return
     endif

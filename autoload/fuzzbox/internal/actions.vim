@@ -177,9 +177,7 @@ export def OpenFileSystem(wid: number, result: string, opts: dict<any> = {})
         return
     endif
     if !has('patch-9.1.1054')
-        echohl ErrorMsg
-        echom 'fuzzbox: opening with system opener requires Vim 9.1.1054 or later'
-        echohl None
+        utils.Warn('Fuzzbox: opening with system opener requires Vim 9.1.1054 or later')
         return
     endif
     var cwd = len(get(opts, 'cwd', '')) > 0 ? opts.cwd : getcwd()

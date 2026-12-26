@@ -84,7 +84,7 @@ export def Start(opts: dict<any> = {})
     loclist = getloclist(winnr())
 
     if empty(loclist)
-        echohl ErrorMsg | echo "Location list is empty" | echohl None
+        echo "Location list is empty"
         return
     endif
 

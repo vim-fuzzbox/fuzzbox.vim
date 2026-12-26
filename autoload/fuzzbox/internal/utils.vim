@@ -23,6 +23,7 @@ export def InsideGitRepo(cwd: string): bool
 enddef
 
 export def Warn(msg: string)
+    # Use echowindow to avoid "Press ENTER to continue" with multiple messages
     if has('patch-9.0.0321')
         echow msg
     else
@@ -36,6 +37,10 @@ export def Debug(msg: string)
     if exists('g:fuzzbox_debug') && g:fuzzbox_debug
         Warn(msg)
     endif
+enddef
+
+export def Error(msg: string)
+    echohl ErrorMsg | echom msg | echohl None
 enddef
 
 export def Split(str: string): list<string>

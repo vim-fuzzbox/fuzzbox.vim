@@ -7,6 +7,8 @@ if !exists("g:did_load_filetypes")
   finish
 endif
 
+import autoload './utils.vim'
+
 # Copy simple filetypedetect autocmds patterns to detect ft with noautocmd
 # Works for many file types, but not all, hence additional patterns below
 for item in autocmd_get({
@@ -66,9 +68,7 @@ au fuzzboxFiletypeDetect User * {
         try
             noautocmd dist#script#DetectFiletype()
         catch
-            echohl ErrorMsg
-            echom 'fuzzbox:' v:exception .. ' ' .. v:throwpoint
-            echohl None
+            utils.Error(v:exception .. ' ' .. v:throwpoint)
         endtry
     endif
 }
