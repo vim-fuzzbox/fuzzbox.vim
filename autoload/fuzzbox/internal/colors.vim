@@ -202,10 +202,12 @@ export def TermColor(val: string): number
     if stridx(val, '#') == 0
         return Hex(val)
     endif
-    if !has_key(v:colornames, val)
+    # Vim colornames are case-insensitive, but v:colornames keys are lower case
+    var name = tolower(val)
+    if !has_key(v:colornames, name)
         throw "color name '" .. val .. "' not found"
     endif
-    return Hex(get(v:colornames, val))
+    return Hex(get(v:colornames, name))
 enddef
 
 # for name in uniq(keys(v:colornames))

@@ -145,13 +145,13 @@ def ResolveCursor()
         hlset([{name: 'fuzzboxCursor', guifg: guifg, guibg: guibg}])
         return
     endif
-    var ctermfg = attrs->get('ctermfg',
-        index(special, guifg) != -1 ? guifg : string(colors.TermColor(guifg))
-    )
-    var ctermbg = attrs->get('ctermbg',
-        index(special, guibg) != -1 ? guibg : string(colors.TermColor(guibg))
-    )
     try
+        var ctermfg = attrs->get('ctermfg',
+            index(special, guifg) != -1 ? guifg : string(colors.TermColor(guifg))
+        )
+        var ctermbg = attrs->get('ctermbg',
+            index(special, guibg) != -1 ? guibg : string(colors.TermColor(guibg))
+        )
         hlset([{
             name: 'fuzzboxCursor',
             guifg: guifg,
@@ -159,7 +159,7 @@ def ResolveCursor()
             ctermfg: ctermfg,
             ctermbg: ctermbg
         }])
-    catch /\v:(E419|E420|E453):/
+    catch /\v:(E419|E420|E453|E421):/
         # foreground and/or background not known and used as ctermfg or ctermbg
         hlset([fallback])
     catch
