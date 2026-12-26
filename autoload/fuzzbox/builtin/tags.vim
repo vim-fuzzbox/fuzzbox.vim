@@ -174,6 +174,8 @@ export def Start(opts: dict<any> = {})
         tag_dirs = tag_files->map((_, val) => {
             return fnamemodify(stridx(val, fs) == 0 ? val : cwd .. fs .. val, ':h')
         })
+    catch
+        echoerr v:exception
     finally
         exe 'silent lcd ' .. original_cwd
     endtry

@@ -114,7 +114,7 @@ def JobOutCb(channel: channel, msg: string)
 enddef
 
 def JobErrCb(channel: channel, msg: string)
-    throw msg
+    echoerr msg
 enddef
 
 def JobExitCb(job: job, status: number)
