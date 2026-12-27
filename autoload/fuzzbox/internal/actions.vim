@@ -77,16 +77,19 @@ export def OpenFile(wid: number, result: string, opts: dict<any> = {})
     var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
     utils.MoveToUsableWindow()
+    # add the current position to the jumplist, then use :keepjumps to avoid
+    # adding any other positions while opening the file and moving the cursor
+    execute "norm! m'"
     if bufnr != -1
-        execute 'buffer ' .. bufnr
+        execute 'keepjumps buffer ' .. bufnr
     else
-        execute 'edit ' .. fname
+        execute 'keepjumps edit ' .. fname
     endif
     if line > 0
         if col > 0
             cursor(line, col)
         else
-            exe 'norm! ' .. line .. 'G'
+            exe 'keepjumps norm! ' .. line .. 'G'
         endif
         exe 'norm! zz'
     endif
@@ -129,16 +132,19 @@ export def OpenFileVSplit(wid: number, result: string, opts: dict<any> = {})
     var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
     execute 'vsplit'
+    # add the current position to the jumplist, then use :keepjumps to avoid
+    # adding any other positions while opening the file and moving the cursor
+    execute "norm! m'"
     if bufnr != -1
-        execute 'buffer ' .. bufnr
+        execute 'keepjumps buffer ' .. bufnr
     else
-        execute 'edit ' .. fname
+        execute 'keepjumps edit ' .. fname
     endif
     if line > 0
         if col > 0
             cursor(line, col)
         else
-            exe 'norm! ' .. line .. 'G'
+            exe 'keepjumps norm! ' .. line .. 'G'
         endif
         exe 'norm! zz'
     endif
@@ -155,16 +161,19 @@ export def OpenFileSplit(wid: number, result: string, opts: dict<any> = {})
     var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
     execute 'split'
+    # add the current position to the jumplist, then use :keepjumps to avoid
+    # adding any other positions while opening the file and moving the cursor
+    execute "norm! m'"
     if bufnr != -1
-        execute 'buffer ' .. bufnr
+        execute 'keepjumps buffer ' .. bufnr
     else
-        execute 'edit ' .. fname
+        execute 'keepjumps edit ' .. fname
     endif
     if line > 0
         if col > 0
             cursor(line, col)
         else
-            exe 'norm! ' .. line .. 'G'
+            exe 'keepjumps norm! ' .. line .. 'G'
         endif
         exe 'norm! zz'
     endif
