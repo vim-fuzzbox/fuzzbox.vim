@@ -15,7 +15,7 @@ def Select(wid: number, result: string)
     endif
     var nr = str2nr(split(result, separator)[0])
     echo '' # clear loclist title message
-    exe 'll!' .. nr
+    exe 'll ' .. nr
 enddef
 
 def ParseResult(result: string): list<any>

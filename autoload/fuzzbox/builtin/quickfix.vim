@@ -15,7 +15,7 @@ def Select(wid: number, result: string)
     var nr = str2nr(split(result, separator)[0])
     utils.MoveToUsableWindow()
     echo '' # clear qflist title message
-    exe 'cc!' .. nr
+    exe 'cc ' .. nr
 enddef
 
 def ParseResult(result: string): list<any>
@@ -50,7 +50,7 @@ def OpenTab(wid: number, result: string)
     popup_close(wid)
     var nr = str2nr(split(result, separator)[0])
     execute 'tabnew'
-    execute 'cc!' .. nr
+    execute 'cc ' .. nr
 enddef
 
 def OpenSplit(wid: number, result: string)
@@ -61,7 +61,7 @@ def OpenSplit(wid: number, result: string)
     var nr = str2nr(split(result, separator)[0])
     utils.MoveToUsableWindow()
     execute 'split'
-    execute 'cc!' .. nr
+    execute 'cc ' .. nr
 enddef
 
 def OpenVSplit(wid: number, result: string)
@@ -72,7 +72,7 @@ def OpenVSplit(wid: number, result: string)
     var nr = str2nr(split(result, separator)[0])
     utils.MoveToUsableWindow()
     execute 'vsplit'
-    execute 'cc!' .. nr
+    execute 'cc ' .. nr
 enddef
 
 def SendToQuickfix(wid: number, result: string, opts: dict<any>)
