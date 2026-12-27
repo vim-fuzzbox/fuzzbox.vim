@@ -56,7 +56,12 @@ def Select(wid: number, result: string)
     var path = ExpandPath(tagfile)
     if filereadable(path)
         utils.MoveToUsableWindow()
-        exe 'edit ' .. fnameescape(path)
+        if fnamemodify(path, ':p') ==# expand('%:p')
+            # already open, :edit fails with E37 if the file has been modified
+            exe "norm! m'" # add to jumplist, as :edit does
+        else
+            exe 'edit ' .. fnameescape(path)
+        endif
         JumpToAddress(tagaddress)
     endif
 enddef
