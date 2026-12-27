@@ -1101,8 +1101,10 @@ def GetOptions(opts: dict<any>): dict<any>
         && type(opts.maxheight) == v:t_float ? opts.maxheight : 0.8
     var width: any = preview ? maxwidth : minwidth
     var height: any = preview ? maxheight : minheight
-    width = has_key(opts, 'width') ? opts.width : width
-    height = has_key(opts, 'height') ? opts.height : height
+    width = has_key(opts, 'width')
+        && index([v:t_number, v:t_float], type(opts.width)) >= 0 ? opts.width : width
+    height = has_key(opts, 'height')
+        && index([v:t_number, v:t_float], type(opts.height)) >= 0 ? opts.height : height
     width = width > &columns ? &columns : width
     height = height > &lines ? &lines : height
     if preview_cutoff > &columns
@@ -1117,8 +1119,9 @@ def GetOptions(opts: dict<any>): dict<any>
     endif
 
     var preview_ratio = 0.5
-    preview_ratio = has_key(opts, 'preview_ratio') && opts.preview_ratio > 0 &&
-        opts.preview_ratio < 1 ? opts.preview_ratio : preview_ratio
+    preview_ratio = has_key(opts, 'preview_ratio')
+        && type(opts.preview_ratio) == v:t_float
+        && opts.preview_ratio > 0 && opts.preview_ratio < 1 ? opts.preview_ratio : preview_ratio
 
     # total width and height including borderchars
     height = height < 1 ? float2nr(height * &lines) : float2nr(height)
@@ -1134,8 +1137,12 @@ def GetOptions(opts: dict<any>): dict<any>
 
     var xoffset = width < 1 ? (1 - width) / 2 : (&columns - width) / 2
     var yoffset = height < 1 ? (1 - height) / 2 : (&lines - height) / 2
-    xoffset = has_key(opts, 'xoffset') && opts.xoffset > 0 ? opts.xoffset : xoffset
-    yoffset = has_key(opts, 'yoffset') && opts.yoffset > 0 ? opts.yoffset : yoffset
+    xoffset = has_key(opts, 'xoffset')
+        && index([v:t_number, v:t_float], type(opts.xoffset)) >= 0
+        && opts.xoffset > 0 ? opts.xoffset : xoffset
+    yoffset = has_key(opts, 'yoffset')
+        && index([v:t_number, v:t_float], type(opts.yoffset)) >= 0
+        && opts.yoffset > 0 ? opts.yoffset : yoffset
     yoffset = yoffset < 1 ? float2nr(yoffset * &lines) : float2nr(yoffset)
     xoffset = xoffset < 1 ? float2nr(xoffset * &columns) : float2nr(xoffset)
 
