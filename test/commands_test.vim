@@ -340,6 +340,29 @@ def Test_FuzzyQuickfix_SendToQuickfix()
     cclose
 enddef
 
+def Test_FuzzyLoclist()
+    execute $'lvimgrep /foo\|spam/j files{fs}*.txt'
+    h.Execute('FuzzyLoclist')
+    h.Type('spam')
+    h.Enter()
+    assert_equal($'files{fs}spam.txt', bufname())
+    setloclist(0, [], 'f')
+enddef
+
+def Test_FuzzyLoclist_OpenSplit()
+    execute $'lvimgrep /foo\|spam/j files{fs}*.txt'
+    var winnr_before = winnr()
+    var wincount_before = winnr('$')
+    h.Execute('FuzzyLoclist')
+    h.Type('foo')
+    h.Type("\<C-S>")
+    assert_equal($'files{fs}foo.txt', bufname())
+    assert_equal(wincount_before + 1, winnr('$'))
+    assert_notequal(winnr_before, winnr())
+    close
+    setloclist(0, [], 'f')
+enddef
+
 def Test_FuzzyMarks()
     edit files/foo.txt
     edit files/spam.txt
