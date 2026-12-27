@@ -59,7 +59,10 @@ def OpenFileVSplit(wid: number, result: string)
     popup_close(wid)
     var [file, bufnr, lnum, col] = ParseResult(result)
     exe 'vsplit'
-    if empty(file)
+    if bufnr == winbufnr(0)
+        # already open, :edit fails with E37 if the file has been modified
+        exe "norm! m'" # add to jumplist, as :edit does
+    elseif empty(file)
         exe 'buffer ' .. bufnr
     else
         exe 'edit ' .. fnameescape(file)
@@ -75,7 +78,10 @@ def OpenFileSplit(wid: number, result: string)
     popup_close(wid)
     var [file, bufnr, lnum, col] = ParseResult(result)
     exe 'split'
-    if empty(file)
+    if bufnr == winbufnr(0)
+        # already open, :edit fails with E37 if the file has been modified
+        exe "norm! m'" # add to jumplist, as :edit does
+    elseif empty(file)
         exe 'buffer ' .. bufnr
     else
         exe 'edit ' .. fnameescape(file)
