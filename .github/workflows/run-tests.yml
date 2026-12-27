@@ -27,3 +27,6 @@ jobs:
       - name: Test Devicons
         run: |
           ./test/run_tests.sh devicons_test.vim
+      - name: Test Error Handling
+        run: |
+          ./test/run_tests.sh errors_test.vim
