@@ -1100,7 +1100,7 @@ def GetOptions(opts: dict<any>): dict<any>
     var maxheight = has_key(opts, 'maxheight')
         && type(opts.maxheight) == v:t_float ? opts.maxheight : 0.8
     var width: any = preview ? maxwidth : minwidth
-    var height: any = preview ? maxwidth : minheight
+    var height: any = preview ? maxheight : minheight
     width = has_key(opts, 'width') ? opts.width : width
     height = has_key(opts, 'height') ? opts.height : height
     width = width > &columns ? &columns : width
