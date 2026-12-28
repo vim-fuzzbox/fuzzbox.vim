@@ -434,4 +434,24 @@ def Test_FuzzyChanges_OpenSplit()
     close
 enddef
 
+def Test_FuzzyTags()
+    if !executable('ctags') || system('ctags --version') !~? 'Universal'
+        return
+    endif
+    # not named tags, to avoid overwriting any existing tags file
+    var tagsfile = 'fuzzytags.tmp'
+    # ignore any user config, e.g. in ~/.ctags.d, must be the first option
+    system($'ctags --options=NONE -f {tagsfile} -R files')
+    var tags_before = &tags
+    &tags = tagsfile
+    h.Execute('FuzzyTags')
+    h.Type('hello')
+    # no autocmds, to avoid waiting for a language server started for the file
+    noautocmd h.Enter()
+    &tags = tags_before
+    delete(tagsfile)
+    assert_equal(fnamemodify($'files{fs}hello.c', ':p'), expand('%:p'))
+    assert_equal('void hello(void)', getline('.'))
+enddef
+
 tt.Run('Fuzzy*')
