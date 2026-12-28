@@ -7,12 +7,17 @@ var fs = has('win32') ? '\' : '/'
 var bufnr: number
 var winnr: number
 var buffers: list<number>
+var other_jobs: list<job>
+var other_timers: list<number>
 var devicons: bool
 var mru_cwd_only: bool
 var splitright: bool
 var splitbelow: bool
 
 export def Setup()
+    # ignore anything already running, e.g. a language server or other plugins
+    other_jobs = job_info()
+    other_timers = timer_info()->mapnew((_, timer) => timer.id)
     bufnr = bufnr()
     winnr = winnr()
     buffers = getbufinfo({buflisted: 1})->map((_, buf) => buf.bufnr)
@@ -44,10 +49,13 @@ export def Teardown()
 enddef
 
 def IsIdle(): bool
-    if !empty(timer_info())
+    if !empty(timer_info()->filter((_, timer) => index(other_timers, timer.id) == -1))
         return false
     endif
     for job in job_info()
+        if index(other_jobs, job) != -1
+            continue
+        endif
         # the channel can still have output to read after the job has ended
         if job_status(job) == 'run' || index(['open', 'buffered'], ch_status(job)) != -1
             return false
