@@ -9,6 +9,7 @@ var winnr: number
 var buffers: list<number>
 var other_jobs: list<job>
 var other_timers: list<number>
+var oldfiles: list<string>
 var devicons: bool
 var mru_cwd_only: bool
 var splitright: bool
@@ -26,6 +27,9 @@ export def Setup()
     splitbelow = &splitbelow
     set splitright
     set splitbelow
+    # ignore file history, it could include files matching those in the tests
+    oldfiles = v:oldfiles
+    v:oldfiles = []
     # mru_cwd_only = exists('g:fuzzbox_mru_cwd_only') ? g:fuzzbox_mru_cwd_only : 0
     # g:fuzzbox_mru_cwd_only = 1
     devicons = exists('g:fuzzbox_devicons') ? g:fuzzbox_devicons : 1
@@ -44,6 +48,7 @@ export def Teardown()
     cd -
     &splitright = splitright
     &splitbelow = splitbelow
+    v:oldfiles = oldfiles
     # g:fuzzbox_mru_cwd_only = mru_cwd_only
     g:fuzzbox_devicons = devicons
 enddef

@@ -342,6 +342,7 @@ enddef
 
 def Test_FuzzyLoclist()
     execute $'lvimgrep /foo\|spam/j files{fs}*.txt'
+    lclose
     h.Execute('FuzzyLoclist')
     h.Type('spam')
     h.Enter()
@@ -351,6 +352,7 @@ enddef
 
 def Test_FuzzyLoclist_OpenSplit()
     execute $'lvimgrep /foo\|spam/j files{fs}*.txt'
+    lclose
     var winnr_before = winnr()
     var wincount_before = winnr('$')
     h.Execute('FuzzyLoclist')
