@@ -2,7 +2,6 @@ set nocompatible
 set encoding=utf-8
 filetype plugin indent on
 syntax enable
-set hidden
 set noloadplugins
 
 " FIXME: only add for devicons specific tests
