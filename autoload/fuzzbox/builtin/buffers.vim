@@ -98,7 +98,7 @@ def GetBufList(): list<string>
         var bufnr = val.bufnr
         var flags = val.listed ? ' ' : 'u' # allow for possible toggle to include unlisted
         flags ..= bufnr == bufnr('')  ? '%' : (bufnr == bufnr('#') ? '#' : ' ')
-        flags ..= val.hidden ? 'h' : 'a'
+        flags ..= !val.loaded ? ' ' : (val.hidden ? 'h' : 'a')
         flags ..= val.changed ? '+' : ' '
 
         # note: separator included for consistency with other selectors
