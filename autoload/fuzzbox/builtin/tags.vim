@@ -9,7 +9,6 @@ var tag_files = []
 var tag_dirs = []
 var cwd: string
 var fs = utils.PathSep()
-var menu_wid: number
 
 def ParseResult(result: string): list<any>
     # Tags file format, see https://docs.ctags.io/en/latest/man/tags.5.html
@@ -52,7 +51,7 @@ def Select(wid: number, result: string)
     if empty(result)
         return
     endif
-    var [tagname, tagfile, tagaddress] = ParseResult(result)
+    var [_, tagfile, tagaddress] = ParseResult(result)
     var path = ExpandPath(tagfile)
     if filereadable(path)
         utils.MoveToUsableWindow()
@@ -71,7 +70,7 @@ def Preview(wid: number, result: string)
         previewer.PreviewText(wid, '')
         return
     endif
-    var [tagname, tagfile, tagaddress] = ParseResult(result)
+    var [_, tagfile, tagaddress] = ParseResult(result)
     var path = ExpandPath(tagfile)
     previewer.PreviewFile(wid, path)
     for excmd in tagaddress->split(";")
@@ -97,7 +96,7 @@ def OpenFileTab(wid: number, result: string, opts: dict<any>)
         return
     endif
     popup_close(wid)
-    var [tagname, tagfile, tagaddress] = ParseResult(result)
+    var [_, tagfile, tagaddress] = ParseResult(result)
     var path = ExpandPath(tagfile)
     if filereadable(path)
         exe 'tabnew ' .. fnameescape(path)
@@ -110,7 +109,7 @@ def OpenFileVSplit(wid: number, result: string, opts: dict<any>)
         return
     endif
     popup_close(wid)
-    var [tagname, tagfile, tagaddress] = ParseResult(result)
+    var [_, tagfile, tagaddress] = ParseResult(result)
     var path = ExpandPath(tagfile)
     if filereadable(path)
         exe 'vsplit ' .. fnameescape(path)
@@ -123,7 +122,7 @@ def OpenFileSplit(wid: number, result: string, opts: dict<any>)
         return
     endif
     popup_close(wid)
-    var [tagname, tagfile, tagaddress] = ParseResult(result)
+    var [_, tagfile, tagaddress] = ParseResult(result)
     var path = ExpandPath(tagfile)
     if filereadable(path)
         exe 'split ' .. fnameescape(path)
@@ -150,19 +149,15 @@ export def Start(opts: dict<any> = {})
             if gen =~? '^y'
                 if ! executable('ctags')
                     throw "Missing executable ctags, please install Universal Ctags"
-                else
-                    var ver = system('ctags --version')
-                    if ver !~? "Universal"
-                        throw "Incompatible ctags version, please install Universal Ctags"
-                    endif
+                elseif system('ctags --version') !~? "Universal"
+                    throw "Incompatible ctags version, please install Universal Ctags"
                 endif
                 var out = system('ctags -R')
                 tag_files = tagfiles()
                 if empty(tag_files)
                     throw 'Failed to create tags file: ' .. out
-                else
-                    echo 'Created tags file'
                 endif
+                echo 'Created tags file'
             endif
         endif
 
@@ -190,7 +185,7 @@ export def Start(opts: dict<any> = {})
         return
     endif
 
-    var wids = selector.Start(tag_list, extend(opts, {
+    selector.Start(tag_list, extend(opts, {
         async: true,
         counter: true,
         select_cb: function('Select'),
@@ -204,5 +199,4 @@ export def Start(opts: dict<any> = {})
             "\<c-t>": function('OpenFileTab'),
         }
     }))
-    menu_wid = wids.menu
 enddef
