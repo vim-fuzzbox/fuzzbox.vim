@@ -11,7 +11,6 @@ var cwd: string
 var cwd_filter: bool
 var cwdlen: number
 var fs = utils.PathSep()
-var menu_wid: number
 
 # Options
 var file_exclude = exists('g:fuzzbox_mru_exclude_file')
@@ -25,23 +24,17 @@ var cwd_only = exists('g:fuzzbox_mru_cwd_only') && g:fuzzbox_mru_cwd_only
 var emacs_keys = exists('g:fuzzbox_emacs_keys') && g:fuzzbox_emacs_keys
 
 def ToggleScope(wid: number, result: string, opts: dict<any>)
-    cwd_filter = cwd_filter ? false : true
+    cwd_filter = !cwd_filter
     # paths are relative to cwd when filtered, otherwise to current directory
     opts.cwd = cwd_filter ? cwd : getcwd()
     var mru_list: list<string> = copy(mru_origin_list)
     if cwd_filter
-        mru_list = filter(mru_list, (_, val) => {
+        filter(mru_list, (_, val) => {
             return stridx(fnamemodify(val, ':p'), cwd .. fs) == 0
         })
-        mru_list = reduce(mru_list, (acc, val) => {
-            acc->add(strpart(fnamemodify(val, ':p'), len(cwd) + 1))
-            return acc
-        }, [])
+        map(mru_list, (_, val) => strpart(fnamemodify(val, ':p'), cwdlen + 1))
     else
-        mru_list = reduce(mru_list, (acc, val) => {
-            acc->add(fnamemodify(val, ':~:.'))
-            return acc
-        }, [])
+        map(mru_list, (_, val) => fnamemodify(val, ':~:.'))
     endif
     var len_list = len(mru_list)
     selector.UpdateList(mru_list)
@@ -85,18 +78,12 @@ export def Start(opts: dict<any> = {})
     })
     var mru_list: list<string> = copy(mru_origin_list)
     if cwd_filter
-        mru_list = filter(mru_list, (_, val) => {
+        filter(mru_list, (_, val) => {
             return stridx(fnamemodify(val, ':p'), cwd .. fs) == 0
         })
-        mru_list = reduce(mru_list, (acc, val) => {
-            acc->add(strpart(fnamemodify(val, ':p'), cwdlen + 1))
-            return acc
-        }, [])
+        map(mru_list, (_, val) => strpart(fnamemodify(val, ':p'), cwdlen + 1))
     else
-        mru_list = reduce(mru_list, (acc, val) => {
-            acc->add(fnamemodify(val, ':~:.'))
-            return acc
-        }, [])
+        map(mru_list, (_, val) => fnamemodify(val, ':~:.'))
     endif
 
     var _actions = { "\<c-y>": function('ToggleScope') }
@@ -107,12 +94,11 @@ export def Start(opts: dict<any> = {})
         }
     endif
 
-    var wids = selector.Start(mru_list, extend(opts, {
+    selector.Start(mru_list, extend(opts, {
         async: true,
         devicons: true,
         select_cb: actions.OpenFile,
         preview_cb: actions.PreviewFile,
         actions: _actions
     }))
-    menu_wid = wids.menu
 enddef
