@@ -36,7 +36,8 @@ def ExpandPath(path: string): string
 enddef
 
 def JumpToAddress(tagaddress: string)
-    for excmd in tagaddress->split(";")
+    # can be a line number and pattern, but patterns can also contain a semicolon
+    for excmd in tagaddress->split('^\d\+\zs;')
         if trim(excmd) =~ '^\d\+$'
             execute("silent! cursor(" .. excmd .. ", 1)")
         else
@@ -73,7 +74,8 @@ def Preview(wid: number, result: string)
     var [_, tagfile, tagaddress] = ParseResult(result)
     var path = ExpandPath(tagfile)
     previewer.PreviewFile(wid, path)
-    for excmd in tagaddress->split(";")
+    # can be a line number and pattern, but patterns can also contain a semicolon
+    for excmd in tagaddress->split('^\d\+\zs;')
         if trim(excmd) =~ '^\d\+$'
             win_execute(wid, "silent! cursor(" .. excmd .. ", 1)")
         else
