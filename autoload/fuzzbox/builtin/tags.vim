@@ -168,7 +168,10 @@ export def Start(opts: dict<any> = {})
         # and could also be used to format the lines nicely (fzf.vim does this)
         for path in tag_files
             var lines = readfile(path)
-            tag_list += lines[match(lines, '^[^!]') : -1]
+            var start = match(lines, '^[^!]')
+            if start != -1 # no tags if there are only header lines
+                tag_list += lines[start : -1]
+            endif
         endfor
 
         tag_dirs = tag_files->map((_, val) => {
