@@ -105,17 +105,18 @@ export def OpenFileTab(wid: number, result: string, opts: dict<any> = {})
     var path = cwd ==# getcwd() ? file : cwd .. '/' .. file
     var bufnr = BufNrExact(path)
     var fname = FnameForOpen(path)
+    # :tabnew adds the current position to the jumplist, use :keepjumps afterwards
     execute 'tabnew'
     if bufnr != -1
-        execute 'buffer ' .. bufnr
+        execute 'keepjumps buffer ' .. bufnr
     else
-        execute 'edit ' .. fname
+        execute 'keepjumps edit ' .. fname
     endif
     if line > 0
         if col > 0
             cursor(line, col)
         else
-            exe 'norm! ' .. line .. 'G'
+            exe 'keepjumps norm! ' .. line .. 'G'
         endif
         exe 'norm! zz'
     endif

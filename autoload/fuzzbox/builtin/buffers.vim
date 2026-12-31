@@ -51,8 +51,9 @@ def OpenBufTab(wid: number, result: string)
     endif
     popup_close(wid)
     var [file, bufnr, lnum] = ParseResult(result)
+    # :tabnew adds the current position to the jumplist, use :keepjumps afterwards
     execute 'tabnew'
-    execute 'buffer ' .. bufnr
+    execute 'keepjumps buffer ' .. bufnr
 enddef
 
 def OpenBufSplit(wid: number, result: string)

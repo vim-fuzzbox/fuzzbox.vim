@@ -49,8 +49,9 @@ def OpenFileTab(wid: number, result: string)
     endif
     popup_close(wid)
     var [bufnr, lnum, col] = ParseResult(result)
+    # :tabnew adds the current position to the jumplist, use :keepjumps afterwards
     exe 'tabnew'
-    exe 'buffer ' .. bufnr
+    exe 'keepjumps buffer ' .. bufnr
     cursor(lnum, col)
     exe 'norm! zz'
 enddef

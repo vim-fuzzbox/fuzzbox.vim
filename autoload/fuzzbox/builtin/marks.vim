@@ -42,11 +42,12 @@ def OpenFileTab(wid: number, result: string)
     endif
     popup_close(wid)
     var [file, bufnr, lnum, col] = ParseResult(result)
+    # :tabnew adds the current position to the jumplist, use :keepjumps afterwards
     exe 'tabnew'
     if empty(file)
-        exe 'buffer ' .. bufnr
+        exe 'keepjumps buffer ' .. bufnr
     else
-        exe 'edit ' .. fnameescape(file)
+        exe 'keepjumps edit ' .. fnameescape(file)
     endif
     cursor(lnum, col)
     exe 'norm! zz'

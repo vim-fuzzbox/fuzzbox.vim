@@ -49,8 +49,9 @@ def OpenTab(wid: number, result: string)
     endif
     popup_close(wid)
     var nr = str2nr(split(result, separator)[0])
+    # :tabnew adds the current position to the jumplist, use :keepjumps afterwards
     execute 'tabnew'
-    execute 'cc ' .. nr
+    execute 'keepjumps cc ' .. nr
 enddef
 
 def OpenSplit(wid: number, result: string)
