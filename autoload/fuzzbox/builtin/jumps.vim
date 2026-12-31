@@ -19,7 +19,10 @@ def Select(wid: number, result: string)
         return
     endif
     var [bufnr, lnum, col] = ParseResult(result)
-    exe 'buffer ' .. bufnr
+    # always add the current position to the jumplist, :buffer does not add it
+    # when the jump is within the same buffer, then use :keepjumps with :buffer
+    exe "norm! m'"
+    exe 'keepjumps buffer ' .. bufnr
     cursor(lnum, col)
     exe 'norm! zz'
 enddef
@@ -59,7 +62,10 @@ def OpenFileVSplit(wid: number, result: string)
     popup_close(wid)
     var [bufnr, lnum, col] = ParseResult(result)
     exe 'vsplit'
-    exe 'buffer ' .. bufnr
+    # always add the current position to the jumplist, :buffer does not add it
+    # when the jump is within the same buffer, then use :keepjumps with :buffer
+    exe "norm! m'"
+    exe 'keepjumps buffer ' .. bufnr
     cursor(lnum, col)
     exe 'norm! zz'
 enddef
@@ -71,7 +77,10 @@ def OpenFileSplit(wid: number, result: string)
     popup_close(wid)
     var [bufnr, lnum, col] = ParseResult(result)
     exe 'split'
-    exe 'buffer ' .. bufnr
+    # always add the current position to the jumplist, :buffer does not add it
+    # when the jump is within the same buffer, then use :keepjumps with :buffer
+    exe "norm! m'"
+    exe 'keepjumps buffer ' .. bufnr
     cursor(lnum, col)
     exe 'norm! zz'
 enddef
