@@ -25,6 +25,10 @@ enddef
 export def Warn(msg: string)
     # Use echowindow to avoid "Press ENTER to continue" with multiple messages
     if has('patch-9.0.0321')
+        # Close any open message window, so messages don't pile up on screen
+        if exists_compiled('*popup_findecho')
+            popup_close(popup_findecho())
+        endif
         echow msg
     else
         timer_start(100, (_) => {
