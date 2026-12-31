@@ -115,6 +115,40 @@ def Test_FuzzyGrep_OpenSplit()
     close
 enddef
 
+# CTRL-O should go straight back to the previous file after opening a result
+def Test_FuzzyGrep_JumpBack()
+    edit files/foo.txt
+
+    h.Execute('FuzzyGrep')
+    h.Type('spam')
+    h.Type('ham')
+    h.Type('eggs')
+    h.Enter()
+    assert_equal($'files{fs}spam.txt', bufname())
+    execute "normal! \<C-O>"
+    assert_equal($'files{fs}foo.txt', bufname())
+
+    h.Execute('FuzzyGrep')
+    h.Type('spam')
+    h.Type('ham')
+    h.Type('eggs')
+    h.Type("\<C-S>")
+    assert_equal($'files{fs}spam.txt', bufname())
+    execute "normal! \<C-O>"
+    assert_equal($'files{fs}foo.txt', bufname())
+    close
+
+    h.Execute('FuzzyGrep')
+    h.Type('spam')
+    h.Type('ham')
+    h.Type('eggs')
+    h.Type("\<C-T>")
+    assert_equal($'files{fs}spam.txt', bufname())
+    execute "normal! \<C-O>"
+    assert_equal($'files{fs}foo.txt', bufname())
+    tabclose
+enddef
+
 def Test_FuzzyGrep_SendToQuickfix()
     h.Execute('FuzzyGrep')
     h.Type('spam')
