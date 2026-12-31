@@ -42,7 +42,7 @@ def OpenFileTab(wid: number, result: string, opts: dict<any>)
     endif
     popup_close(wid)
     var lnum = str2nr(split(result, separator)[0])
-    exe 'tabnew ' .. fnameescape(file_name)
+    exe 'tab split'
     exe 'norm! ' .. lnum .. 'G'
     exe 'norm! zz'
 enddef
@@ -53,7 +53,7 @@ def OpenFileVSplit(wid: number, result: string, opts: dict<any>)
     endif
     popup_close(wid)
     var lnum = str2nr(split(result, separator)[0])
-    exe 'vsplit ' .. fnameescape(file_name)
+    exe 'vsplit'
     exe 'norm! ' .. lnum .. 'G'
     exe 'norm! zz'
 enddef
@@ -64,7 +64,7 @@ def OpenFileSplit(wid: number, result: string, opts: dict<any>)
     endif
     popup_close(wid)
     var lnum = str2nr(split(result, separator)[0])
-    exe 'split ' .. fnameescape(file_name)
+    exe 'split'
     exe 'norm! ' .. lnum .. 'G'
     exe 'norm! zz'
 enddef
