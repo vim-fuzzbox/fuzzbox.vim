@@ -50,7 +50,7 @@ def OpenTab(wid: number, result: string)
     popup_close(wid)
     var [fname, lnum, col, _] = ParseResult(result)
     exe 'tabnew ' .. fnameescape(fname)
-    exe 'norm! ' .. lnum .. 'G'
+    exe 'keepjumps norm! ' .. lnum .. 'G'
     exe 'norm! zz'
 enddef
 
@@ -62,7 +62,7 @@ def OpenSplit(wid: number, result: string)
     var [fname, lnum, col, _] = ParseResult(result)
     utils.MoveToUsableWindow()
     exe 'split ' .. fnameescape(fname)
-    exe 'norm! ' .. lnum .. 'G'
+    exe 'keepjumps norm! ' .. lnum .. 'G'
     exe 'norm! zz'
 enddef
 
@@ -74,7 +74,7 @@ def OpenVSplit(wid: number, result: string)
     var [fname, lnum, col, _] = ParseResult(result)
     utils.MoveToUsableWindow()
     exe 'vsplit ' .. fnameescape(fname)
-    exe 'norm! ' .. lnum .. 'G'
+    exe 'keepjumps norm! ' .. lnum .. 'G'
     exe 'norm! zz'
 enddef
 
