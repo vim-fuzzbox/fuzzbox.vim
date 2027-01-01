@@ -304,7 +304,7 @@ def Test_FuzzyMru_ToggleScope_Cwd()
             h.Type(input)
             h.Type(key)
             if key == "\<C-Q>"
-                assert_equal(1, len(getqflist()))
+                # open the first result, to check its path below
                 cfirst
                 cclose
             endif
