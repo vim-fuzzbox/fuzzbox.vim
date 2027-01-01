@@ -14,6 +14,7 @@ var devicons: bool
 var mru_cwd_only: bool
 var splitright: bool
 var splitbelow: bool
+var confirm: bool
 
 export def Setup()
     # ignore anything already running, e.g. a language server or other plugins
@@ -27,6 +28,9 @@ export def Setup()
     splitbelow = &splitbelow
     set splitright
     set splitbelow
+    # with confirm Vim prompts to save changes, instead of failing with an error
+    confirm = &confirm
+    set noconfirm
     # ignore file history, it could include files matching those in the tests
     oldfiles = v:oldfiles
     v:oldfiles = []
@@ -37,6 +41,13 @@ export def Setup()
 enddef
 
 export def Teardown()
+    # ignore unsaved changes in files opened by the tests, otherwise when a test
+    # fails, Vim refuses to leave the file and the tests after it also fail
+    for buf in getbufinfo({buflisted: 1})
+        if index(buffers, buf.bufnr) == -1
+            setbufvar(buf.bufnr, '&modified', false)
+        endif
+    endfor
     execute ':' .. winnr .. 'wincmd w'
     execute ':buffer ' .. bufnr
     for buf in getbufinfo({buflisted: 1})
@@ -48,6 +59,7 @@ export def Teardown()
     cd -
     &splitright = splitright
     &splitbelow = splitbelow
+    &confirm = confirm
     v:oldfiles = oldfiles
     # g:fuzzbox_mru_cwd_only = mru_cwd_only
     g:fuzzbox_devicons = devicons

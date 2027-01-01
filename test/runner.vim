@@ -7,6 +7,11 @@ vim9script
 try
     packadd libtinytest
     import 'libtinytest.vim' as tt
+    # name the empty buffer Vim starts with, otherwise it's reused for the first
+    # file opened by the tests, and is not wiped afterwards (noswapfile required
+    # as naming it fails if there's a swap file left from an earlier run)
+    setlocal noswapfile
+    file runner
     if empty($TEST_FILE)
         for file in glob('*_test.vim', false, true)
             tt.Import(file)
