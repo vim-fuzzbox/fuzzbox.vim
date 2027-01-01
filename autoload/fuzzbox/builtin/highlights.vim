@@ -66,15 +66,18 @@ export def Start(opts: dict<any> = {})
     setwinvar(preview_wid, '&number', 0)
     popup_settext(preview_wid, highlights)
 
-    # add highlight to preview buffer
+    # add highlight to preview buffer, using text properties rather than matches,
+    # as Vim checks every match in a window for each line it redraws
+    var bufnr = winbufnr(preview_wid)
     var lnum: number
-    for line in getbufline(winbufnr(preview_wid), 1, '$')
+    for line in getbufline(bufnr, 1, '$')
         lnum += 1
         var xxxidx = line->match('xxx')
         if xxxidx == -1
             continue
         endif
         var hlgroup = line->matchstr('\v^\zs\S+')
-        matchaddpos(hlgroup, [[lnum, xxxidx + 1, 3]], 99, -1,  {window: preview_wid})
+        prop_type_add(hlgroup, {bufnr: bufnr, highlight: hlgroup})
+        prop_add(lnum, xxxidx + 1, {length: 3, type: hlgroup, bufnr: bufnr})
     endfor
 enddef

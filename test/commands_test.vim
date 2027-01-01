@@ -514,4 +514,11 @@ def Test_FuzzyTags_Modified()
     assert_equal('three', getline('.'))
 enddef
 
+def Test_FuzzyHighlights()
+    h.Execute('FuzzyHighlights')
+    h.Type('ErrorMsg')
+    h.Enter()
+    assert_equal('ErrorMsg', getreg(v:register))
+enddef
+
 tt.Run('Fuzzy*')
