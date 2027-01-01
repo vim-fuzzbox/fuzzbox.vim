@@ -420,6 +420,19 @@ def Test_FuzzyMarks_OpenSplit()
     assert_notequal(winnr_before, winnr())
 enddef
 
+def Test_FuzzyMarks_OpenSplit_Modified()
+    edit files/foo.txt
+    setline(1, ['one', 'two', 'three'])
+    cursor(3, 1)
+    normal! ma
+    cursor(1, 1)
+    h.Execute('FuzzyMarks')
+    h.Type('three')
+    h.Type("\<C-S>")
+    assert_equal('three', getline('.'))
+    close
+enddef
+
 def Test_FuzzyJumps()
     edit files/foo.txt
     edit files/spam.txt
@@ -486,6 +499,19 @@ def Test_FuzzyTags()
     delete(tagsfile)
     assert_equal(fnamemodify($'files{fs}hello.c', ':p'), expand('%:p'))
     assert_equal('void hello(void)', getline('.'))
+enddef
+
+def Test_FuzzyTags_Modified()
+    edit files/foo.txt
+    setline(1, ['one', 'two', 'three'])
+    # not named tags, to avoid overwriting any existing tags file
+    writefile(["three\tfiles/foo.txt\t/^three$/"], 'fuzzytags.tmp')
+    setlocal tags=fuzzytags.tmp
+    h.Execute('FuzzyTags')
+    delete('fuzzytags.tmp')
+    h.Type('three')
+    h.Enter()
+    assert_equal('three', getline('.'))
 enddef
 
 tt.Run('Fuzzy*')
